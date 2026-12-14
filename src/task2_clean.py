@@ -5,6 +5,10 @@ CUSTOMERS_PATH = "customers_2026201239.jsonl"
 ORDERS_PATH = "orders_2026201239.csv"
 LOG_PATH = "cleaning_log.csv"
 
+# Sözlü savunmada kolayca değiştirebilmek için parametrik ayarlar:
+REMOVE_OUTLIERS = True
+OUTLIER_THRESHOLD = 1000.0
+
 CITY_MAP = {
     "bakı": "Bakı",
     "baki": "Bakı",
@@ -38,7 +42,7 @@ def add_log(logs, step_name, before_cnt, after_cnt, affected_cnt, reason):
     })
 
 
-def main():
+def clean_datasets(remove_outliers: bool = REMOVE_OUTLIERS, threshold: float = OUTLIER_THRESHOLD):
     customers = pd.read_json(CUSTOMERS_PATH, lines=True)
     orders = pd.read_csv(ORDERS_PATH)
     logs = []
@@ -100,9 +104,42 @@ def main():
     add_log(logs, "3d. orders: gələcək tarixli (2027) sətirlərin silinməsi", b_ord, len(orders), future_cnt,
             "Vaxtında olma: 2026 hesabat dövründən sonrakı (15.03.2027) tarixlərin çıxarılması")
 
+    # 4. DƏQİQLİK (ACCURACY): Kəskin outlier-lərin (amt * 500) silinməsi
+    b_ord = len(orders)
+    outlier_mask = orders["amount"] > threshold
+    outlier_cnt = int(outlier_mask.sum())
+    outlier_sum = float(orders.loc[outlier_mask, "amount"].sum())
+    total_before_outlier = float(orders["amount"].sum())
+
+    if remove_outliers:
+        orders = orders[~outlier_mask].reset_index(drop=True)
+        add_log(logs, f"4a. orders: outlier sətirlərin silinməsi (amount > {threshold:.0f})",
+                b_ord, len(orders), outlier_cnt,
+                "Dəqiqlik: 500x vurulmuş texniki xəta məbləğlərinin (outlier) gəliri təhrif etməməsi üçün")
+    else:
+        add_log(logs, f"4a. orders: outlier sətirlərin saxlanması (amount > {threshold:.0f})",
+                b_ord, len(orders), outlier_cnt,
+                "Dəqiqlik: outlier-lər saxlanıldı")
+
     log_df = pd.DataFrame(logs)
+    stats = {
+        "outlier_cnt": outlier_cnt,
+        "outlier_sum": outlier_sum,
+        "total_before_outlier": total_before_outlier,
+        "outlier_share_pct": (outlier_sum / total_before_outlier * 100) if total_before_outlier else 0.0,
+    }
+    return customers, orders, log_df, stats
+
+
+def main():
+    customers, orders, log_df, stats = clean_datasets()
     log_df.to_csv(LOG_PATH, index=False, encoding="utf-8")
     print(log_df.to_string(index=False))
+    print(
+        f"\nOutlier xülasəsi (> {OUTLIER_THRESHOLD:.0f}): {stats['outlier_cnt']} sətir | "
+        f"Məbləğ cəmi: {stats['outlier_sum']:,.2f} ({stats['outlier_share_pct']:.2f}% ümumi məbləğin)"
+    )
+    print(f"Təmizlənmiş yekun sətir sayı -> customers: {len(customers)}, orders: {len(orders)}")
 
 
 if __name__ == "__main__":
