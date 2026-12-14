@@ -1,3 +1,6 @@
 addım,əvvəl_sətir,sonra_sətir,təsir_edən_sətir,səbəb
 1a. customers: dublikatların silinməsi,2261,2239,22,Unikallıq: eyni müştəri qeydinin təkrarlanması (merge zamanı gəliri şişirtməsin deyə)
 1b. orders: dublikatların silinməsi,61611,61239,372,Unikallıq: eyni sifariş sətrinin CSV-yə iki dəfə yazılması
+2a. customers: city standartlaşdırılması,2239,2239,1365,Ardıcıllıq: BAKU/baki/boşluqlu yazılışların vahid Azərbaycan adlarına çevrilməsi
+2b. customers: phone formatının eyniləşdirilməsi,2239,2239,2239,Ardıcıllıq: +994 50 / 050- / (055) formatlarının +994XXXXXXXXX standartına salınması
+2c. orders: status registrinin eyniləşdirilməsi,61239,61239,15208,Ardıcıllıq: Completed və completed dəyərlərinin vahid kiçik hərfə salınması
