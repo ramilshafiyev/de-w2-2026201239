@@ -4,3 +4,7 @@ addım,əvvəl_sətir,sonra_sətir,təsir_edən_sətir,səbəb
 2a. customers: city standartlaşdırılması,2239,2239,1365,Ardıcıllıq: BAKU/baki/boşluqlu yazılışların vahid Azərbaycan adlarına çevrilməsi
 2b. customers: phone formatının eyniləşdirilməsi,2239,2239,2239,Ardıcıllıq: +994 50 / 050- / (055) formatlarının +994XXXXXXXXX standartına salınması
 2c. orders: status registrinin eyniləşdirilməsi,61239,61239,15208,Ardıcıllıq: Completed və completed dəyərlərinin vahid kiçik hərfə salınması
+3a. customers: boş email qeydlərinin saxlanması,2239,2239,89,Tamlıq: email boş olsa da müştəri ID və şəhər məlumatı gəlir analizi üçün lazımdır
+3b. orders: boş (NaN) amount sətirlərinin silinməsi,61239,61048,191,Tamlıq: məbləği N/A olan sifarişləri orta qiymətlə doldurmaq gəliri saxtalaşdırar
+3c. orders: mənfi amount sətirlərinin silinməsi,61048,60733,315,Düzgünlük: mənfi məbləğli sifarişlər etibarsız satış qeydidir
+3d. orders: gələcək tarixli (2027) sətirlərin silinməsi,60733,60627,106,Vaxtında olma: 2026 hesabat dövründən sonrakı (15.03.2027) tarixlərin çıxarılması

@@ -75,6 +75,31 @@ def main():
     add_log(logs, "2c. orders: status registrinin eyniləşdirilməsi", len(orders), len(orders), changed_status,
             "Ardıcıllıq: Completed və completed dəyərlərinin vahid kiçik hərfə salınması")
 
+    # 3. TAMLIK, DÜZGÜNLÜK VƏ VAXTINDA OLMA
+    missing_email = int(customers["email"].isna().sum())
+    add_log(logs, "3a. customers: boş email qeydlərinin saxlanması", len(customers), len(customers), missing_email,
+            "Tamlıq: email boş olsa da müştəri ID və şəhər məlumatı gəlir analizi üçün lazımdır")
+
+    b_ord = len(orders)
+    na_amt = int(orders["amount"].isna().sum())
+    orders = orders.dropna(subset=["amount"]).reset_index(drop=True)
+    add_log(logs, "3b. orders: boş (NaN) amount sətirlərinin silinməsi", b_ord, len(orders), na_amt,
+            "Tamlıq: məbləği N/A olan sifarişləri orta qiymətlə doldurmaq gəliri saxtalaşdırar")
+
+    b_ord = len(orders)
+    neg_amt = int((orders["amount"] <= 0).sum())
+    orders = orders[orders["amount"] > 0].reset_index(drop=True)
+    add_log(logs, "3c. orders: mənfi amount sətirlərinin silinməsi", b_ord, len(orders), neg_amt,
+            "Düzgünlük: mənfi məbləğli sifarişlər etibarsız satış qeydidir")
+
+    orders["order_date"] = pd.to_datetime(orders["order_date"], format="%d.%m.%Y")
+    b_ord = len(orders)
+    future_mask = orders["order_date"] > pd.Timestamp("2026-12-31")
+    future_cnt = int(future_mask.sum())
+    orders = orders[~future_mask].reset_index(drop=True)
+    add_log(logs, "3d. orders: gələcək tarixli (2027) sətirlərin silinməsi", b_ord, len(orders), future_cnt,
+            "Vaxtında olma: 2026 hesabat dövründən sonrakı (15.03.2027) tarixlərin çıxarılması")
+
     log_df = pd.DataFrame(logs)
     log_df.to_csv(LOG_PATH, index=False, encoding="utf-8")
     print(log_df.to_string(index=False))
