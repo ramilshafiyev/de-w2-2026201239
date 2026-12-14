@@ -1,0 +1,3 @@
+addım,əvvəl_sətir,sonra_sətir,təsir_edən_sətir,səbəb
+1a. customers: dublikatların silinməsi,2261,2239,22,Unikallıq: eyni müştəri qeydinin təkrarlanması (merge zamanı gəliri şişirtməsin deyə)
+1b. orders: dublikatların silinməsi,61611,61239,372,Unikallıq: eyni sifariş sətrinin CSV-yə iki dəfə yazılması
